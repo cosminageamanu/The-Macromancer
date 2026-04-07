@@ -48,7 +48,10 @@ public class BoardManager : MonoBehaviour
         {
             Vector3 randomPosition = RandomPosition();
             GameObject tileChoice = tileArray[Random.Range(0, tileArray.Length)];
-            Instantiate(tileChoice, randomPosition, Quaternion.identity);
+
+            GameObject instance = Instantiate(tileChoice, randomPosition, Quaternion.identity);
+            
+            instance.transform.SetParent(boardHolder);
         }
     }
 
@@ -56,17 +59,23 @@ public class BoardManager : MonoBehaviour
     {
         // build floors and outer walls
         BoardSetup();
+
         // reset our list of grid positions
         InitializeList();
-        LayoutObjectAtRandom(wallTiles, 5, 9); // spawn between 5 and 9 wall tiles
-        // spawn food tiles based on the current level number, between 1 and 5
-        LayoutObjectAtRandom(foodTiles, 1, 5);
+
+        LayoutObjectAtRandom(wallTiles, 10, 20); // spawn wall tiles
+
+        // less food as the levels go up, but always at least 1 piece of food
+        int minFood = Mathf.Max(1, 5 - level);
+        int maxFood = Mathf.Max(1, 6 - level);
+        LayoutObjectAtRandom(foodTiles, minFood, maxFood);
+
         // instantiate the exit tile in the upper right hand corner of our game board
         Instantiate(exit, new Vector3(columns - 1, rows - 1, 0f), Quaternion.identity);
 
-        int enemyCount = (int)Mathf.Log(level, 2f); // calculate the number of enemies based on the current level number, using a logarithmic function
+        // Level 1 = 4 enemies. Level 5 = 20 enemies!
+        int enemyCount = level * 4;
         LayoutObjectAtRandom(enemyTiles, enemyCount, enemyCount); // spawn the enemies
-        //LayoutObjectAtRandom(enemyTiles, 3, 3); // spawn the enemies
     }
 
     void BoardSetup()

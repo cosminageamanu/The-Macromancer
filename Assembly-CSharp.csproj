@@ -50,9 +50,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Roguelike2DTutorialAssets.unitypackege\Unity Package\Wall.cs" />
+    <Compile Include="Assets\Roguelike2DTutorialAssets.unitypackege\Unity Package\CameraFollow.cs" />
     <Compile Include="Assets\Roguelike2DTutorialAssets.unitypackege\Unity Package\GameManager.cs" />
     <Compile Include="Assets\Roguelike2DTutorialAssets.unitypackege\Unity Package\PlayerMovement.cs" />
-    <Compile Include="Assets\Roguelike2DTutorialAssets.unitypackege\Unity Package\MovingObject.cs" />
     <Compile Include="Assets\Roguelike2DTutorialAssets.unitypackege\Unity Package\Enemy.cs" />
     <Compile Include="Assets\Roguelike2DTutorialAssets.unitypackege\Unity Package\BoardManager.cs" />
   </ItemGroup>

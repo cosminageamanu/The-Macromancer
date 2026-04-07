@@ -8,25 +8,23 @@ public class GameManager : MonoBehaviour
 {
 
     public bool doingSetup = true; // flag to check if we're setting up the level, used to prevent player movement during setup
+    public bool isGameOver = true; // flag to check if the game is over, used to prevent player movement after game over
+    private bool gameHasStarted = false; // flag to check if the game has started, used to prevent restarting the level before the first level is set up
 
     public GameObject levelImage;
     public TMP_Text levelText;
     public TMP_Text foodText;
+
+    public GameObject startPanel;
+    public GameObject gameOverPanel;
+    public GameObject winPanel;
+
     public static GameManager instance;
     public BoardManager boardScript;
-    // tracking turns
-    [HideInInspector] public bool playersTurn = true;
 
     public int foodPoints = 200;
+
     private int level = 1;
-
-    private List<Enemy> enemies = new List<Enemy>();
-    public bool enemiesMoving;
-
-    public void AddEnemyToList(Enemy script)
-    {
-        enemies.Add(script);
-    }
 
     void Awake()
     {
@@ -48,6 +46,20 @@ public class GameManager : MonoBehaviour
 
     void OnLevelFinishedLoading(Scene scene, LoadSceneMode mode)
     {
+        UnityEngine.EventSystems.EventSystem[] eventSystems = FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsInactive.Include);
+
+        // If there is more than one, destroy the "new" ones that just spawned with the scene
+        if (eventSystems.Length > 1)
+        {
+            for (int i = 0; i < eventSystems.Length; i++)
+            {
+                // If this EventSystem is NOT the one attached to the GameManager, delete it!
+                if (eventSystems[i].transform.parent != transform)
+                {
+                    Destroy(eventSystems[i].gameObject);
+                }
+            }
+        }
         InitGame();
     }
 
@@ -65,31 +77,45 @@ public class GameManager : MonoBehaviour
 
     public void RestartLevel()
     {
-        level++;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (level >= 5)
+        {
+            GameWon();
+        }
+        else
+        {
+            level++;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
     }
 
     void InitGame()
     {
         doingSetup = true;
 
-        levelImage = GameObject.Find("LevelImage");
-        levelText = GameObject.Find("LevelText").GetComponent<TMP_Text>();
-        foodText = GameObject.Find("FoodText").GetComponent<TMP_Text>();
+        // hide end screens
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
+        if (winPanel != null) winPanel.SetActive(false);
 
-        levelText.text = "Day " + level;
-
-        levelImage.SetActive(true);
-        
-        // hide the screen after 2 seconds
-        Invoke("HideLevelImage", 2f);
-        
-        // clear the list of enemies to prepare for the new level
-        enemies.Clear();
-        // call the SetupScene method of the BoardManager script, pass it the current level number to set up the level
-        boardScript.SetupScene(level);
+        levelText.text = "Level " + level;
         // update food count
         UpdateFoodText();
+
+        if (!gameHasStarted)
+        {
+            // main menu
+            isGameOver = true;
+            startPanel.SetActive(true);
+            levelImage.SetActive(false);
+        }
+        else
+        {
+            startPanel.SetActive(false);
+            levelImage.SetActive(true);
+            Invoke("HideLevelImage", 2f);
+        }
+
+        // call the SetupScene method of the BoardManager script, pass it the current level number to set up the level
+        boardScript.SetupScene(level);
     }
 
     void HideLevelImage()
@@ -99,54 +125,63 @@ public class GameManager : MonoBehaviour
     }
 
     // player script will call this method after a successful move to end the player's turn and start the enemies' turn
-    public void EndPlayerTurn()
+
+    public void GameWon()
     {
-        UpdateFoodText();
-        playersTurn = false;
-        Debug.Log("Player's turn ended. Enemies' turn started.");
-        StartCoroutine(MoveEnemies());
-
-    }
-
-    IEnumerator MoveEnemies()
-    {
-        enemiesMoving = true; // the enemies are taking their turn, so set this to true to prevent player movement
-
-        // wait 0.1 seconds so the player can finish their walking animation!
-        yield return new WaitForSeconds(0.1f);
-
-        if (enemies.Count == 0)
-        {
-            Debug.Log("No enemies to move. Ending enemies' turn.");
-            // give the turn back to the player after a short delay to simulate enemy actions
-            yield return new WaitForSeconds(0.1f);
-        }
-        enemiesMoving = true;
-        foreach (Enemy enemy in enemies)
-        {
-            enemy.MoveEnemy();
-            yield return new WaitForSeconds(enemy.moveTime);
-        }
-        playersTurn = true;
-        enemiesMoving = false;
-    }
-
-        void StartPlayerTurn()
-    {
-        Debug.Log("Enemies' turn ended. Player's turn started.");
-        playersTurn = true;
+        Debug.Log("Game Won!");
+        isGameOver = true;
+        winPanel.SetActive(true);
+        enabled = false; // disable the GameManager to stop the game loop
     }
 
     public void GameOver()
     {
         Debug.Log("Game Over!");
-        // turns off the game manager so that the player can't move anymore + disables the player's turn
-        playersTurn=false;
+        isGameOver = true;
+        gameOverPanel.SetActive(true);
         enabled = false;
     }
 
     void UpdateFoodText()
     {
-        foodText.text = "Food: " + foodPoints;
+        if (foodText != null) foodText.text = "HP: " + foodPoints;
+    }
+
+    public void ChangeFood(int amount)
+    {
+        foodPoints += amount;
+        UpdateFoodText();
+
+        if (foodPoints <= 0 && !isGameOver)
+        {
+            GameOver();
+        }
+    }
+
+    public void Button_StartGame()
+    {
+        gameHasStarted = true;
+        isGameOver = false;
+        startPanel.SetActive(false);
+
+        levelImage.SetActive(true);
+        Invoke("HideLevelImage", 2f);
+    }
+
+    public void Button_RestartGame()
+    {
+        level = 1;
+        foodPoints = 200; // reset starting HP
+        isGameOver = false;
+        gameHasStarted = true;
+        enabled = true; // turn the script back on
+
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void Button_ExitGame()
+    {
+        Debug.Log("Exiting Game...");
+        Application.Quit(); // close the game
     }
 }

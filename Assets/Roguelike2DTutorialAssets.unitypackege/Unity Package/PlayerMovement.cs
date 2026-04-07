@@ -1,88 +1,89 @@
 using UnityEngine;
-using static UnityEditor.Searcher.SearcherWindow.Alignment;
 
-public class PlayerMovement : MovingObject
+public class PlayerMovement : MonoBehaviour
 {
-    // select BlockingLayer in the Unity editor to prevent the player from moving through walls
-    public LayerMask BlockingLayer;
+    private Vector2 movement; // the player's movement direction
+    private Rigidbody2D rb;
 
-    private BoxCollider2D boxCollider;
+    public int attackDamage = 15;
+    public float attackRange = 1.2f; // How far your sword reaches
+    public float attackCooldown = 0.5f; // Prevents you from instantly killing everything by mashing Spacebar
+    private float lastAttackTime;
 
-    protected override void Start()
+    public float moveSpeed = 5f; // speed at which the player moves
+
+    void Start()
     {
-        base.Start(); // call the Start method of the parent class (MovingObject)
-        // get a reference to the BoxCollider2D component attached to the player
-        boxCollider = GetComponent<BoxCollider2D>();
-
+        // Get the Rigidbody2D component so the physics engine can move us
+        rb = GetComponent<Rigidbody2D>();
     }
+
     void Update()
     {
-        //if it's not the player's turn, we exit the method to prevent input
-        if (!GameManager.instance.playersTurn || GameManager.instance.doingSetup) return;
+        if (GameManager.instance.isGameOver) return;
 
-        // set by default to 0 every frame; will change if a key is pressed
-        int horizontal = 0;
-        int vertical = 0;
+        // get input
+        float horizontal = Input.GetAxisRaw("Horizontal");
+        float vertical = Input.GetAxisRaw("Vertical");
 
-        horizontal = (int)(Input.GetAxisRaw("Horizontal"));
-        vertical = (int)(Input.GetAxisRaw("Vertical"));
+        // combine them into a direction and normalize so diagonal movement isn't twice as fast
+        movement = new Vector2(horizontal, vertical).normalized;
 
-        // preventing diagonal movement: if horizontal is not 0, we set vertical to 0
-        if (horizontal != 0)
+        if (Input.GetKeyDown(KeyCode.Space))
         {
-            vertical = 0;
-        }
-
-        if (vertical != 0 || horizontal != 0)
-        {
-            AttemptMove(horizontal, vertical);
-        }
-       
-    }
-
-    void AttemptMove(int xDir, int yDir)
-    {
-        Vector2 startPosition = transform.position;
-        Vector2 endPosition = startPosition + new Vector2(xDir, yDir);
-
-        // turn off the player's BoxCollider2D so that it doesn't interfere with the Linecast
-        boxCollider.enabled = false;
-
-        // cast a line from the start position to the end position and check if it hits anything on the BlockingLayer
-        RaycastHit2D hit = Physics2D.Linecast(startPosition, endPosition, BlockingLayer);
-
-        // turn the BoxCollider2D back on
-        boxCollider.enabled = true;
-
-        if (hit.transform == null)
-        {
-            StartCoroutine(SmoothMovement(endPosition));
-            // subtract 1 from the player's food points for moving
-            GameManager.instance.foodPoints--;
-            Debug.Log("Player moved. Food points: " + GameManager.instance.foodPoints);
-        }
-
-        else
-        {
-            Wall hitWall = hit.transform.GetComponent<Wall>();
-            if (hitWall != null)
+            // Only attack if the cooldown has finished
+            if (Time.time >= lastAttackTime + attackCooldown)
             {
-                hitWall.DamageWall(1);
-
-                GameManager.instance.foodPoints--;
-                Debug.Log("Player hit a wall. Food points: " + GameManager.instance.foodPoints);
-
+                Attack();
+                lastAttackTime = Time.time;
             }
         }
-        // check if the player has run out of food points and trigger game over if so
-        if (GameManager.instance.foodPoints <= 0)
+
+    }
+
+    void FixedUpdate()
+    {
+        if (GameManager.instance.isGameOver)
         {
-            GameManager.instance.GameOver();
+            rb.linearVelocity = Vector2.zero;
+            return;
         }
-        else
+
+        // set the velocity of the player to move them using the physics engine so they get blocked by walls
+        rb.linearVelocity = movement * moveSpeed;
+    }
+
+    void Attack()
+    {
+        Debug.Log("Player swings their weapon!");
+
+        // draw an invisible circle around the player and grab ALL colliders touching it
+        Collider2D[] hitObjects = Physics2D.OverlapCircleAll(transform.position, attackRange);
+
+        // loop through everything we hit
+        foreach (Collider2D obj in hitObjects)
         {
-            // call the GameManager's EndPlayerTurn method to end the player's turn and start the enemies' turn
-            GameManager.instance.EndPlayerTurn();
+            // check if the object we hit has an Enemy script attached
+            Enemy hitEnemy = obj.GetComponent<Enemy>();
+
+            // if it DOES have the script, deal damage to it
+            if (hitEnemy != null)
+            {
+                hitEnemy.TakeDamage(attackDamage);
+            }
+        }
+    }
+
+    // check for solid crash
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        // did we crash into a breakable wall?
+        Wall hitWall = collision.gameObject.GetComponent<Wall>();
+
+        if (hitWall != null)
+        {
+            hitWall.DamageWall(1);
+            Debug.Log("Player smashed a wall!");
         }
     }
 
@@ -93,7 +94,7 @@ public class PlayerMovement : MovingObject
         if (other.CompareTag("Food"))
         {
             // add 10 food points and destroy the food object
-            GameManager.instance.foodPoints += 10;
+            GameManager.instance.ChangeFood(10);
             Debug.Log("Player collected food. Food points: " + GameManager.instance.foodPoints);
             Destroy(other.gameObject);
         }
@@ -105,7 +106,11 @@ public class PlayerMovement : MovingObject
             GameManager.instance.RestartLevel();
             enabled = false;
         }
-
     }
 
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, attackRange);
+    }
 }
