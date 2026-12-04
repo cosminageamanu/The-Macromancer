@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9405351c4aaec346b2f377c73aaabb8, type: 3}
+  m_Name: Cursed Boots
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: Cursed Boots
+  itemIcon: {fileID: 1821455966, guid: 56b5efc0288bc754883726732f33cc3c, type: 3}
+  description: 
+  maxHealthModifier: -5
+  speedModifier: 2
+  attackDamageModifier: 0
