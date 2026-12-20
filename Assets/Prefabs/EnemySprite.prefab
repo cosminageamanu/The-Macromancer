@@ -106,19 +106,40 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a64f837f1abcbf4b93ad5aa82f0b50f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
-  knockbackForce: 8
+  hp: 30
+  playerDamage: 10
+  speed: 2.5
   wakeUpDistance: 6
   attackDistance: 1.1
-  speed: 2.5
-  playerDamage: 10
   attackCooldown: 1.5
-  hp: 30
+  knockbackForce: 8
+  hitFlashDuration: 1.5
+  wallLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  wanderSpeed: 1.5
+  chargeSpeed: 8.5
+  axisTolerance: 0.6
+  windupDuration: 0.4
+  normalRecoveryDuration: 0.5
+  wallDazedDuration: 1.1
+  wallBounceForce: 3.5
+  dazedDamageMultiplier: 1.5
+  chargeSuperArmor: 1
+  defaultSprite: {fileID: 1506520606, guid: 56b5efc0288bc754883726732f33cc3c, type: 3}
+  attackSprite: {fileID: 1020263344, guid: 56b5efc0288bc754883726732f33cc3c, type: 3}
+  telegraphLine: {fileID: 0}
+  ingredientDropPrefabs:
+  - {fileID: 6666113778594688993, guid: 120e737b35c2f234db6139ce7ebb2ec2, type: 3}
+  - {fileID: 6666113778594688993, guid: ab2cc7f28c12e854cb45c7c07c6f45e1, type: 3}
+  - {fileID: 6666113778594688993, guid: 9a06118f20374a747a0450caa9d87b48, type: 3}
+  ingredientDropChance: 1
+  chargeDirection: {x: 0, y: 0}
   target: {fileID: 0}
   nextAttackTime: 0
   anim: {fileID: 0}
   rb: {fileID: 0}
-  defaultSprite: {fileID: 1506520606, guid: 56b5efc0288bc754883726732f33cc3c, type: 3}
-  attackSprite: {fileID: 1020263344, guid: 56b5efc0288bc754883726732f33cc3c, type: 3}
+  pathfinder: {fileID: 0}
   currentPath: []
   currentWaypointIndex: 0
   pathUpdateTimer: 0

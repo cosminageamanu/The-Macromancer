@@ -1351,6 +1351,7 @@ GameObject:
   - component: {fileID: 720737218}
   - component: {fileID: 720737220}
   - component: {fileID: 720737221}
+  - component: {fileID: 720737222}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1503,6 +1504,22 @@ MonoBehaviour:
   boardHeight: 50
   minNodeSize: 10
   minRoomSize: 4
+--- !u!114 &720737222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 720737213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc92506114cac0b4485ae038ff1fbe0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingManager
+  rawProtein: 0
+  rawCarb: 0
+  rawFat: 0
+  usePrototypeOnGUI: 1
 --- !u!1 &838500107
 GameObject:
   m_ObjectHideFlags: 0
